@@ -26,7 +26,8 @@ public sealed class AzureOpenAIClientUtil: IAzureOpenAIClientUtil
     {
         _logger = logger;
         _configuration = configuration;
-        _client = new AsyncSingleton<AzureOpenAIClient>(CreateClient);
+        _client = new AsyncSingleton<AzureOpenAIClient>(this,
+            static (state, _) => new ValueTask<AzureOpenAIClient>(((AzureOpenAIClientUtil)state).CreateClient()));
     }
 
     private AzureOpenAIClient CreateClient()

@@ -14,10 +14,10 @@ namespace Soenneker.Azure.OpenAI.Client;
 /// <inheritdoc cref="IAzureOpenAIClientUtil"/>
 public sealed class AzureOpenAIClientUtil: IAzureOpenAIClientUtil
 {
+    // This private wrapper also serializes option changes with client creation.
     private readonly AsyncSingleton<AzureOpenAIClient> _client;
     private readonly ILogger<AzureOpenAIClient> _logger;
     private readonly IConfiguration _configuration;
-    private readonly object _optionsLock = new();
 
     private AzureOpenAIClientOptions? _options;
     private bool _clientCreated;
@@ -43,7 +43,7 @@ public sealed class AzureOpenAIClientUtil: IAzureOpenAIClientUtil
 
         var credential = new ApiKeyCredential(apiKey);
 
-        lock (_optionsLock)
+        lock (_client)
         {
             var client = new AzureOpenAIClient(endpoint, credential, _options);
             _clientCreated = true;
@@ -55,7 +55,7 @@ public sealed class AzureOpenAIClientUtil: IAzureOpenAIClientUtil
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        lock (_optionsLock)
+        lock (_client)
         {
             if (_clientCreated)
                 throw new InvalidOperationException("Options must be set before the Azure OpenAI client is created.");
